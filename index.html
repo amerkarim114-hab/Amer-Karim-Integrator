@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amer Karim Integrator - convergence</title>
+<meta name="description" content="Numerical integration in Go: trapezoid, Simpson, Gauss-Legendre and adaptive Simpson, with the error against the exact value plotted as the panel count doubles.">
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--warm:#ffa657;--good:#3fb950}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+  main{max-width:920px;margin:0 auto;padding:28px 18px 64px}
+  h1{font-size:1.5rem;margin:0 0 4px}
+  h2{font-size:1.05rem;margin:26px 0 10px;color:var(--accent)}
+  .sub{color:var(--muted);margin:0 0 8px}
+  .sub.ar{direction:rtl;text-align:right}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  canvas{width:100%;height:auto;display:block;background:#0d1117;border:1px solid var(--line);border-radius:8px}
+  table{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500;font-size:.85rem}
+  td.num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin-top:10px}
+  .key{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .card{flex:1 1 170px;background:#0d1117;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .card b{display:block;font-size:1.1rem;font-family:ui-monospace,monospace}
+  .card span{color:var(--muted);font-size:.8rem}
+  footer{margin-top:32px;color:var(--muted);font-size:.85rem}
+  a{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+</style>
+</head>
+<body>
+<main>
+  <h1>Amer Karim Integrator</h1>
+  <p class="sub">Integrating <code>exp(x)</code> on [0, 1]; the exact value is <code>1.718281828459</code>. The chart plots the error against the exact value as the panel count doubles. Every number here is the output of the Go command in the repository.</p>
+  <p class="sub ar">دقة التكامل العددي: الخطأ بيقل مع زيادة عدد الأجزاء، والمنحنيات والأرقام من تشغيل البرنامج نفسه.</p>
+
+  <h2>Error against the exact value</h2>
+  <div class="panel">
+    <canvas id="plot" width="1680" height="820"></canvas>
+    <div class="legend">
+      <span><span class="key" style="background:#58a6ff"></span>trapezoid (order 2)</span>
+      <span><span class="key" style="background:#ffa657"></span>Simpson (order 4)</span>
+      <span><span class="key" style="background:#3fb950"></span>Gauss-Legendre, 3 points per panel</span>
+    </div>
+  </div>
+
+  <h2>Convergence table, as the command prints it</h2>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Method</th><th>panels</th><th>evals</th><th>value</th><th>error</th><th>order</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <h2>Adaptive Simpson on a sharp peak</h2>
+  <div class="panel">
+    <p class="sub">Integrand 1 / (1 + 400 (x - 0.3)^2) on [0, 1], tolerance 1e-10. The routine subdivides only where the integrand needs it.</p>
+    <div class="cards" id="cards"></div>
+  </div>
+
+  <footer>MIT licensed. Source, tests and CI: <a href="https://github.com/amerkarim114-hab/Amer-Karim-Integrator">Amer-Karim-Integrator</a>. Built by Amer Karim.</footer>
+</main>
+<script id="data" type="application/json">{"integrals": [{"method": "trapezoid", "rows": [{"panels": 1, "evals": 2, "value": 1.85914091423, "error": 0.141, "order": null}, {"panels": 2, "evals": 3, "value": 1.753931092465, "error": 0.0356, "order": 1.98}, {"panels": 4, "evals": 5, "value": 1.727221904558, "error": 0.00894, "order": 2.0}, {"panels": 8, "evals": 9, "value": 1.720518592164, "error": 0.00224, "order": 2.0}, {"panels": 16, "evals": 17, "value": 1.71884112858, "error": 0.000559, "order": 2.0}, {"panels": 32, "evals": 33, "value": 1.718421660316, "error": 0.00014, "order": 2.0}, {"panels": 64, "evals": 65, "value": 1.71831678685, "error": 3.5e-05, "order": 2.0}, {"panels": 128, "evals": 129, "value": 1.718290568083, "error": 8.74e-06, "order": 2.0}]}, {"method": "simpson", "rows": [{"panels": 2, "evals": 3, "value": 1.718861151877, "error": 0.000579, "order": null}, {"panels": 4, "evals": 5, "value": 1.718318841922, "error": 3.7e-05, "order": 3.97}, {"panels": 8, "evals": 9, "value": 1.7182841547, "error": 2.33e-06, "order": 3.99}, {"panels": 16, "evals": 17, "value": 1.718281974052, "error": 1.46e-07, "order": 4.0}, {"panels": 32, "evals": 33, "value": 1.718281837562, "error": 9.1e-09, "order": 4.0}, {"panels": 64, "evals": 65, "value": 1.718281829028, "error": 5.69e-10, "order": 4.0}, {"panels": 128, "evals": 129, "value": 1.718281828495, "error": 3.56e-11, "order": 4.0}, {"panels": 256, "evals": 257, "value": 1.718281828461, "error": 2.22e-12, "order": 4.0}]}, {"method": "gauss3", "rows": [{"panels": 1, "evals": 3, "value": 1.718281004373, "error": 8.24e-07, "order": null}, {"panels": 2, "evals": 6, "value": 1.718281815254, "error": 1.32e-08, "order": 5.96}, {"panels": 4, "evals": 12, "value": 1.718281828251, "error": 2.08e-10, "order": 5.99}, {"panels": 8, "evals": 24, "value": 1.718281828456, "error": 3.25e-12, "order": 6.0}, {"panels": 16, "evals": 48, "value": 1.718281828459, "error": 5.08e-14, "order": 6.0}, {"panels": 32, "evals": 96, "value": 1.718281828459, "error": 8.88e-16, "order": 5.84}, {"panels": 64, "evals": 192, "value": 1.718281828459, "error": 6.66e-16, "order": 0.42}, {"panels": 128, "evals": 384, "value": 1.718281828459, "error": 4.44e-16, "order": 0.58}]}], "exact": 1.718281828459045, "fn": "exp", "a": 0.0, "b": 1.0, "adaptive": {"integrand": "peak on [0, 1]", "method": "adaptive-simpson", "panels": "1", "evals": "357", "value": "0.145256825585", "exact": "0.145256825569", "error": "1.501e-11", "est": "error 2.175e-09"}}</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const colors = {trapezoid:"#58a6ff", simpson:"#ffa657", gauss3:"#3fb950"};
+const cv = document.getElementById("plot"), ctx = cv.getContext("2d");
+const W = cv.width, H = cv.height, pad = {l:130, r:40, t:40, b:90};
+const all = D.integrals.flatMap(m => m.rows);
+const xmax = Math.log2(Math.max(...all.map(r => r.panels)));
+const errs = all.filter(r => r.error > 0).map(r => r.error);
+const ymin = Math.log10(Math.min(...errs)), ymax = Math.log10(Math.max(...errs));
+const x0 = pad.l, x1 = W - pad.r, y0 = H - pad.b, y1 = pad.t;
+const px = p => x0 + (Math.log2(p) / xmax) * (x1 - x0);
+const py = e => y0 - ((Math.log10(e) - ymin) / (ymax - ymin)) * (y0 - y1);
+ctx.strokeStyle = "#30363d"; ctx.lineWidth = 2;
+ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+ctx.fillStyle = "#8b949e"; ctx.font = "22px ui-monospace, monospace";
+ctx.fillText("error", 24, y1 + 12);
+ctx.fillText("panels", x1 - 90, y0 + 46);
+for (let d = Math.ceil(ymin); d <= Math.floor(ymax); d++) {
+  const y = py(Math.pow(10, d));
+  ctx.strokeStyle = "#21262d"; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+  ctx.fillStyle = "#8b949e"; ctx.fillText("1e" + d, 30, y + 7);
+}
+[1,2,4,8,16,32,64,128,256].forEach(p => {
+  if (Math.log2(p) > xmax) return;
+  const x = px(p);
+  ctx.strokeStyle = "#21262d"; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+  ctx.fillStyle = "#8b949e"; ctx.fillText(String(p), x - 10, y0 + 32);
+});
+D.integrals.forEach(m => {
+  ctx.strokeStyle = colors[m.method]; ctx.lineWidth = 3; ctx.beginPath();
+  m.rows.forEach((r, i) => { const X = px(r.panels), Y = py(r.error); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+  ctx.stroke();
+  ctx.fillStyle = colors[m.method];
+  m.rows.forEach(r => { ctx.beginPath(); ctx.arc(px(r.panels), py(r.error), 4, 0, Math.PI * 2); ctx.fill(); });
+});
+const tb = document.getElementById("rows");
+D.integrals.forEach(m => m.rows.forEach((r, i) => {
+  const tr = document.createElement("tr");
+  const cells = [i === 0 ? m.method : "", r.panels, r.evals, r.value.toFixed(12), r.error.toExponential(2), r.order === null ? "-" : r.order.toFixed(2)];
+  cells.forEach((c, k) => { const td = document.createElement("td"); if (k > 0) td.className = "num"; td.textContent = c; tr.append(td); });
+  tb.append(tr);
+}));
+const cards = document.getElementById("cards");
+[["value", D.adaptive.value], ["exact", D.adaptive.exact], ["error", D.adaptive.error], ["evals", D.adaptive.evals]].forEach(([k, v]) => {
+  const el = document.createElement("div"); el.className = "card";
+  const b = document.createElement("b"); b.textContent = v;
+  const s = document.createElement("span"); s.textContent = k;
+  el.append(b, s); cards.append(el);
+});
+</script>
+</body>
+</html>
