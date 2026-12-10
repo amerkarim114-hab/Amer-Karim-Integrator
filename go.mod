@@ -1,2 +1,3 @@
-module integ
-go 1.18
+module github.com/amerkarim114-hab/Amer-Karim-Integrator
+
+go 1.21
