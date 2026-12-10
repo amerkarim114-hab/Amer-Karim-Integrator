@@ -75,11 +75,11 @@ func TestMidpointIsExactForLinears(t *testing.T) {
 
 func TestKnownValues(t *testing.T) {
 	cases := []struct {
-		name  string
-		f     F
-		a, b  float64
-		want  float64
-		n     int
+		name string
+		f    F
+		a, b float64
+		want float64
+		n    int
 	}{
 		{"sin 0..pi", math.Sin, 0, math.Pi, 2, 200},
 		{"exp 0..1", math.Exp, 0, 1, math.E - 1, 100},
